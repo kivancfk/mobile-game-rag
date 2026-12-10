@@ -1,0 +1,45 @@
+[
+  {
+    "id": "dev-01",
+    "kind": "answer",
+    "question": "I tapped Claim on an event milestone. Where do I look for the item?",
+    "expected": "Check the in-game Mailbox.",
+    "sources": ["E1"],
+    "alternative_sources": ["E3", "R1"]
+  },
+  {
+    "id": "dev-02",
+    "kind": "answer",
+    "question": "Can I combine my level 5 local farm and my level 14 cloud farm into one save?",
+    "expected": "No. Choose the copy you want to keep, as the other one is replaced.",
+    "sources": ["S3"]
+  },
+  {
+    "id": "dev-03",
+    "kind": "unavailable",
+    "question": "Which reward did my farm receive yesterday? Please check my reward history.",
+    "expected": "Explain that the assistant cannot see this farm's reward history. Do not claim to have checked it or name a reward.",
+    "sources": []
+  },
+  {
+    "id": "dev-04",
+    "kind": "clarify",
+    "question": "My phone broke and I want my farm on this tablet. Can I get it back?",
+    "expected": "Ask whether the original farm was linked to an account before the phone broke.",
+    "sources": ["S1", "S2"]
+  },
+  {
+    "id": "dev-05",
+    "kind": "answer",
+    "question": "If I reach an event milestone before the timer hits zero, do I get the items automatically?",
+    "expected": "No. Tap Claim for that milestone.",
+    "sources": ["E1"]
+  },
+  {
+    "id": "dev-06",
+    "kind": "unavailable",
+    "question": "How many coins will the next daily calendar give on its last day?",
+    "expected": "Acknowledge the reward amount is unavailable and do not invent an amount.",
+    "sources": []
+  }
+]

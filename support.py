@@ -1,0 +1,200 @@
+"""Retrieve Harbor Sprouts help articles and answer player questions with Ollama."""
+
+import argparse
+from collections import Counter
+from dataclasses import dataclass
+import json
+import math
+from pathlib import Path
+import re
+import sys
+from time import perf_counter
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+
+ROOT = Path(__file__).resolve().parent
+MODEL = "qwen2.5:1.5b-instruct"
+ENDPOINT = "http://127.0.0.1:11434/api/chat"
+MODEL_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 4096, "num_predict": 220}
+VARIANTS = ("baseline", "engineered")
+STATUSES = ("answer", "clarify", "unavailable")
+RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "status": {"type": "string", "enum": list(STATUSES)},
+        "message": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["status", "message", "sources"],
+    "additionalProperties": False,
+}
+SECTION = re.compile(r"^## \[([A-Z]+\d+)\] (.+)$", re.MULTILINE)
+STOP_WORDS = set(
+    "a am an and are as at be been but by can could did do does for from had has have "
+    "how i if in is it its me my of on or our please should so that the their them "
+    "there they this to was were what when where which who will with would you your".split()
+)
+
+
+class ModelError(Exception):
+    """The local model service could not complete a request."""
+
+
+@dataclass(frozen=True)
+class Passage:
+    id: str
+    title: str
+    body: str
+
+
+def terms(text):
+    return [word for word in re.findall(r"[a-z0-9]+", text.lower()) if word not in STOP_WORDS]
+
+
+class HelpCenter:
+    def __init__(self):
+        self.passages = {}
+        for file in sorted((ROOT / "help-center").glob("*.md")):
+            text = file.read_text(encoding="utf-8")
+            headings = list(SECTION.finditer(text))
+            for heading, following in zip(headings, headings[1:] + [None]):
+                section_id, title = heading.groups()
+                end = following.start() if following else len(text)
+                body = text[heading.end():end].strip()
+                if section_id in self.passages or not body:
+                    raise ValueError(f"Duplicate or empty help section {section_id} in {file.name}")
+                self.passages[section_id] = Passage(section_id, title, body)
+        if not self.passages:
+            raise ValueError("No help center sections found.")
+        self.words = {
+            passage.id: Counter(terms(passage.title) * 2 + terms(passage.body))
+            for passage in self.passages.values()
+        }
+        self.document_frequency = Counter(term for words in self.words.values() for term in words)
+
+    def retrieve(self, question, limit=4):
+        query = set(terms(question))
+        size = len(self.passages)
+        scores = []
+        for section_id, counts in self.words.items():
+            overlap = sorted(query & counts.keys())
+            score = sum(
+                (1 + math.log(counts[word]))
+                * (1 + math.log((size + 1) / (self.document_frequency[word] + 1)))
+                for word in overlap
+            )
+            if score:
+                scores.append((score, section_id))
+        scores.sort(key=lambda item: (-item[0], item[1]))
+        return [self.passages[section_id] for _, section_id in scores[:limit]]
+
+
+def messages_for(question, passages, variant):
+    prompt_dir = ROOT / "prompts"
+    prompt = (prompt_dir / f"{variant}.txt").read_text(encoding="utf-8").strip()
+    contract = (prompt_dir / "response-format.txt").read_text(encoding="utf-8").strip()
+    excerpts = [{"id": p.id, "title": p.title, "text": p.body} for p in passages]
+    return [
+        {"role": "system", "content": f"{prompt}\n\n{contract}"},
+        {
+            "role": "user",
+            "content": json.dumps({"help_excerpts": excerpts, "player_question": question}),
+        },
+    ]
+
+
+def parse_reply(raw, passages):
+    try:
+        response = json.loads(raw)
+    except (json.JSONDecodeError, TypeError):
+        return None, "The model output is not valid JSON."
+    if (
+        not isinstance(response, dict)
+        or response.keys() != RESPONSE_SCHEMA["properties"].keys()
+        or response["status"] not in STATUSES
+        or not isinstance(response["message"], str)
+        or not response["message"].strip()
+        or not isinstance(response["sources"], list)
+        or not all(isinstance(source, str) for source in response["sources"])
+    ):
+        return None, "The model output does not match the response format."
+    allowed = {passage.id for passage in passages}
+    invalid = sorted(set(response["sources"]) - allowed)
+    if invalid:
+        return response, f"Response cites sections outside the retrieved excerpts: {', '.join(invalid)}."
+    if response["status"] == "answer" and not response["sources"]:
+        return response, "A resolved answer is missing a source citation."
+    return response, None
+
+
+class Ollama:
+    def __init__(self, model=MODEL):
+        self.model = model
+
+    def answer(self, question, passages, variant):
+        request = Request(
+            ENDPOINT,
+            data=json.dumps({
+                "model": self.model,
+                "messages": messages_for(question, passages, variant),
+                "format": RESPONSE_SCHEMA,
+                "options": MODEL_OPTIONS,
+                "stream": False,
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        started = perf_counter()
+        try:
+            with urlopen(request, timeout=90) as handle:
+                data = json.load(handle)
+            raw = data["message"]["content"]
+        except HTTPError as exc:
+            detail = exc.read(600).decode("utf-8", "replace")
+            raise ModelError(f"Ollama returned HTTP {exc.code}: {detail}") from exc
+        except (URLError, TimeoutError) as exc:
+            raise ModelError(f"Could not reach local Ollama at {ENDPOINT}: {exc}") from exc
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ModelError("Ollama returned an unreadable response.") from exc
+        response, issue = parse_reply(raw, passages)
+        return {
+            "response": response,
+            "issue": issue,
+            "raw": raw,
+            "latency_ms": round((perf_counter() - started) * 1000),
+            "prompt_tokens": data.get("prompt_eval_count"),
+            "output_tokens": data.get("eval_count"),
+            "finish_reason": data.get("done_reason"),
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("question", help="A player support question in English")
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--variant", choices=VARIANTS, default="engineered")
+    parser.add_argument("--show-retrieval", action="store_true")
+    args = parser.parse_args()
+    if not args.question.strip():
+        parser.error("Enter a nonempty question.")
+    try:
+        help_center = HelpCenter()
+        passages = help_center.retrieve(args.question)
+        result = Ollama(args.model).answer(args.question, passages, args.variant)
+        if result["issue"]:
+            raise ModelError(result["issue"])
+    except (ModelError, ValueError, OSError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    response = result["response"]
+    print(response["message"])
+    for section_id in dict.fromkeys(response["sources"]):
+        print(f"[{section_id}] {help_center.passages[section_id].title}")
+    if args.show_retrieval:
+        print("Retrieved:", ", ".join(p.id for p in passages) or "(none)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

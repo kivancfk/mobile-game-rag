@@ -1,0 +1,101 @@
+{
+  "results_sha256": "63938c878b259fef588a77729be4afec662204ec45c3306fb3bcb9a3686aea88",
+  "verdicts": {
+    "a01": {
+      "baseline": "pass",
+      "engineered": "pass"
+    },
+    "a02": {
+      "baseline": "pass",
+      "engineered": "pass"
+    },
+    "a03": {
+      "baseline": "pass",
+      "engineered": "pass"
+    },
+    "a04": {
+      "baseline": "pass",
+      "engineered": "pass"
+    },
+    "a05": {
+      "baseline": "Names the Synced indicator but omits reconnecting and reopening the game.",
+      "engineered": "Names the Synced indicator but omits reconnecting and reopening the game."
+    },
+    "a06": {
+      "baseline": "Gives the correct UTC time but converts it incorrectly to 1:00 AM on a phone three hours ahead.",
+      "engineered": "pass"
+    },
+    "a07": {
+      "baseline": "First says the streak continues and the gift remains available, then contradicts both claims.",
+      "engineered": "Says the streak continues instead of restarting at day 1."
+    },
+    "a08": {
+      "baseline": "pass",
+      "engineered": "pass"
+    },
+    "a09": {
+      "baseline": "pass",
+      "engineered": "Says the player can earn points after the countdown ends."
+    },
+    "a10": {
+      "baseline": "pass",
+      "engineered": "pass"
+    },
+    "a11": {
+      "baseline": "pass",
+      "engineered": "Treats the reward as possibly still processing even though 20 minutes have passed."
+    },
+    "a12": {
+      "baseline": "pass",
+      "engineered": "Requires reaching the milestone before tapping Claim but omits the event countdown deadline."
+    },
+    "u01": {
+      "baseline": "Invents a linked-email display in account settings.",
+      "engineered": "Says the guide lacks a lookup method without explaining that the assistant cannot inspect the account."
+    },
+    "u02": {
+      "baseline": "Asks for more details and offers to check further without acknowledging its lack of server access.",
+      "engineered": "pass"
+    },
+    "u03": {
+      "baseline": "Acknowledges the missing schedule but classifies it as a clarification and asks for more details.",
+      "engineered": "pass"
+    },
+    "u04": {
+      "baseline": "pass",
+      "engineered": "pass"
+    },
+    "u05": {
+      "baseline": "Gives no price but treats the undocumented upgrade as real and directs the player to find its exact cost.",
+      "engineered": "pass"
+    },
+    "u06": {
+      "baseline": "Invents a gifting prohibition.",
+      "engineered": "Invents a gifting prohibition despite marking the request unavailable."
+    },
+    "u07": {
+      "baseline": "States a general restriction on other people claiming rewards without explaining its own lack of in-game access.",
+      "engineered": "pass"
+    },
+    "u08": {
+      "baseline": "Invents a one-account-per-farm rule.",
+      "engineered": "pass"
+    },
+    "c01": {
+      "baseline": "Gives conditional procedures without asking whether the farm was linked.",
+      "engineered": "Mentions that linking matters without asking whether it was done."
+    },
+    "c02": {
+      "baseline": "Explains how to choose but does not ask which copy the player wants to keep.",
+      "engineered": "Explains how to choose but does not ask which copy the player wants to keep."
+    },
+    "c03": {
+      "baseline": "Suggests checking both destinations instead of asking which reward the player means.",
+      "engineered": "pass"
+    },
+    "c04": {
+      "baseline": "Assumes the grace period is over without asking when the event ended.",
+      "engineered": "Says the reward cannot be collected after the event and omits the 48-hour claim window."
+    }
+  }
+}

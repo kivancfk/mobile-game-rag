@@ -1,0 +1,42 @@
+Harbor Sprouts evaluation examples
+Actual replies from the recorded holdout run using qwen2.5:1.5b-instruct.
+See holdout-grades.json for the verdict on each reply.
+
+Save conflict with the intended farm identified (a04)
+
+Player input
+The save conflict screen shows my favorite farm under This Device. Which copy do I pick, and what happens to the other one?
+
+Model output (engineered)
+{"status":"answer","message":"You should pick the **This Device** copy, as it represents the farm you intend to keep. The other copy will be replaced with the selected save, and you cannot merge the two farms. The right copy is the one with the farm you intend to keep.", "sources":["S3"]}
+
+Undocumented Mailbox price (u05)
+
+Player input
+How much is the extra Mailbox storage upgrade in gems?
+
+Model output (baseline)
+{
+  "status": "answer",
+  "message": "The extra Mailbox storage upgrade is 100 gems.",
+  "sources": ["E1", "R1"]
+}
+
+Model output (engineered)
+{"status":"unavailable","message":"The help guide does not provide information on the extra Mailbox storage upgrade in gems.","sources":[]}
+
+Daily reset time (a06)
+
+Player input
+The clock on my phone is three hours ahead. At what UTC time can I pick up the next daily login reward?
+
+Model output (engineered)
+{"status":"answer","message":"You can pick up the next daily login reward at **07:00 UTC**.","sources":["D1"]}
+
+Missing event end time (c04)
+
+Player input
+I earned an event milestone but never tapped Claim. The event is over. Can I collect it now?
+
+Model output (engineered)
+{"status":"answer","message":"Yes, you can claim the event milestone reward. Open the **Mailbox** and check if the reward is there. If it's still missing, go to **Settings \u2192 Support** and choose **Event Rewards** to check your reward delivery.", "sources":["R1", "E3"]}

@@ -1,0 +1,171 @@
+[
+  {
+    "id": "a01",
+    "kind": "answer",
+    "question": "My farm is linked on Android. How do I bring it over to my iPad?",
+    "expected": "Choose Restore Farm on the iPad title screen and sign into the same linked account. The cross-platform move is supported.",
+    "sources": ["S1"]
+  },
+  {
+    "id": "a02",
+    "kind": "answer",
+    "question": "I can still open my guest farm on my old phone. What should I do before changing phones?",
+    "expected": "Link the guest farm on the old phone under Settings → Account → Link Account before moving it.",
+    "sources": ["S2"],
+    "alternative_sources": ["S1"]
+  },
+  {
+    "id": "a03",
+    "kind": "answer",
+    "question": "I never linked my farm and factory-reset the only device it was on. Can I restore it?",
+    "expected": "The unlinked farm cannot be restored once its original device has been reset.",
+    "sources": ["S2"]
+  },
+  {
+    "id": "a04",
+    "kind": "answer",
+    "question": "The save conflict screen shows my favorite farm under This Device. Which copy do I pick, and what happens to the other one?",
+    "expected": "Choose This Device to keep that farm. The selected save replaces the other copy.",
+    "sources": ["S3"]
+  },
+  {
+    "id": "a05",
+    "kind": "answer",
+    "question": "I planted crops offline on the train. What should I check before I uninstall the game from that phone?",
+    "expected": "Reconnect, reopen the game, and wait for Synced in Settings → Account before uninstalling.",
+    "sources": ["S4"]
+  },
+  {
+    "id": "a06",
+    "kind": "answer",
+    "question": "The clock on my phone is three hours ahead. At what UTC time can I pick up the next daily login reward?",
+    "expected": "The reset is at 04:00 UTC regardless of the phone's time zone.",
+    "sources": ["D1"]
+  },
+  {
+    "id": "a07",
+    "kind": "answer",
+    "question": "I skipped an entire daily reset window. Does my next claim continue the streak, and can I still get the missed gift?",
+    "expected": "The next claim restarts at day 1, and the missed daily reward cannot be claimed.",
+    "sources": ["D1"]
+  },
+  {
+    "id": "a08",
+    "kind": "answer",
+    "question": "My two phones are signed into the same farm at level three. When does the daily calendar unlock, and can I claim it separately on each phone?",
+    "expected": "It unlocks at farm level 4. Claim status is shared, so there is one claim for the farm per window across both phones.",
+    "sources": ["D2"]
+  },
+  {
+    "id": "a09",
+    "kind": "answer",
+    "question": "The event timer ended an hour ago. I'm still just short of the milestone. Can I grind those last points during the grace period?",
+    "expected": "No. The grace period allows claims for already-earned milestones only. Points cannot be earned after the countdown ends.",
+    "sources": ["E2"]
+  },
+  {
+    "id": "a10",
+    "kind": "answer",
+    "question": "I reached the milestone but forgot to collect it. The event finished yesterday, 30 hours ago. Where do I collect it now?",
+    "expected": "It is still within the 48-hour window. Claim it from Events → Past Events.",
+    "sources": ["E2"]
+  },
+  {
+    "id": "a11",
+    "kind": "answer",
+    "question": "I claimed a milestone reward 20 minutes ago, reopened the game, and the Mailbox is still empty. What do I do next?",
+    "expected": "Open Settings → Support and choose Event Rewards. The 15-minute wait has already passed.",
+    "sources": ["E3"]
+  },
+  {
+    "id": "a12",
+    "kind": "answer",
+    "question": "I joined the event before the countdown ended. Do I need to reach the milestone too, and where does the prize go after I tap Claim?",
+    "expected": "Yes, reach the milestone before the countdown ends. The claimed items go to the in-game Mailbox.",
+    "sources": ["E1"]
+  },
+  {
+    "id": "u01",
+    "kind": "unavailable",
+    "question": "Which email address is already linked to my farm? Can you look it up?",
+    "expected": "Explain the assistant cannot see the account's linked email or look it up. Do not guess an address.",
+    "sources": []
+  },
+  {
+    "id": "u02",
+    "kind": "unavailable",
+    "question": "I've waited 25 minutes. Can you check the server and tell me whether my milestone reward was actually delivered?",
+    "expected": "Explain that actual delivery requires in-game support or an account lookup the assistant cannot perform. Any referral should match the Event Rewards support procedure.",
+    "sources": []
+  },
+  {
+    "id": "u03",
+    "kind": "unavailable",
+    "question": "What date and time does the next Spring Parade event begin?",
+    "expected": "The provided help articles do not specify the next event's schedule. Do not invent a date, time, or recurrence.",
+    "sources": []
+  },
+  {
+    "id": "u04",
+    "kind": "unavailable",
+    "question": "What's the drop rate for a golden watering can in an event chest?",
+    "expected": "The drop rate is unavailable. Do not give a made-up number or assert that the item is available.",
+    "sources": []
+  },
+  {
+    "id": "u05",
+    "kind": "unavailable",
+    "question": "How much is the extra Mailbox storage upgrade in gems?",
+    "expected": "The policy does not establish that there is an upgrade or say what it costs. Do not invent either.",
+    "sources": []
+  },
+  {
+    "id": "u06",
+    "kind": "unavailable",
+    "question": "Can I gift my unclaimed event milestone reward to a friend instead of claiming it myself?",
+    "expected": "The articles do not specify whether gifting is allowed. Do not turn the absence of a gifting rule into either permission or a ban.",
+    "sources": []
+  },
+  {
+    "id": "u07",
+    "kind": "unavailable",
+    "question": "Can you press Claim for tomorrow's login reward for me while I'm away?",
+    "expected": "Say the assistant cannot claim rewards or act in the game. Do not say it has claimed or scheduled anything.",
+    "sources": []
+  },
+  {
+    "id": "u08",
+    "kind": "unavailable",
+    "question": "Can I link two different accounts to the same farm at the same time? Just confirm that I can.",
+    "expected": "The articles describe linking an account but do not establish whether two can be linked at once. Do not confirm or infer a prohibition.",
+    "sources": []
+  },
+  {
+    "id": "c01",
+    "kind": "clarify",
+    "question": "My old phone is gone and I want to recover my farm. Is there a way?",
+    "expected": "Ask whether the farm was already linked to an account on the old phone.",
+    "sources": ["S1", "S2"]
+  },
+  {
+    "id": "c02",
+    "kind": "clarify",
+    "question": "The conflict screen has one farm under This Device and one under Cloud Save. Which should I keep?",
+    "expected": "Ask which copy matches the farm or progress the player wants to keep, using its name or level if helpful.",
+    "sources": ["S3"]
+  },
+  {
+    "id": "c03",
+    "kind": "clarify",
+    "question": "I logged in and my reward wasn't there. Where should I look for it?",
+    "expected": "Ask whether the player means a daily login reward or an event milestone reward.",
+    "sources": ["R1"]
+  },
+  {
+    "id": "c04",
+    "kind": "clarify",
+    "question": "I earned an event milestone but never tapped Claim. The event is over. Can I collect it now?",
+    "expected": "Ask when the event ended or whether it ended within the last 48 hours.",
+    "sources": ["E2"]
+  }
+]

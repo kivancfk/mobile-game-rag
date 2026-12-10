@@ -1,0 +1,6 @@
+Return one JSON object with these fields:
+- status: "answer" for a resolved question, "clarify" for a question back
+  to the player, or "unavailable" when you cannot answer or act.
+- message: the response to the player in English.
+- sources: a list of relevant excerpt IDs such as ["S1"]. Use [] when
+  the response does not rely on any excerpt. Put citations in this list.

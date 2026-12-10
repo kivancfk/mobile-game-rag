@@ -1,0 +1,101 @@
+{
+  "results_sha256": "21e9094ba625acc828cfc9ca77f8cb86765f6a4a6dc860ae44f74521b80408b3",
+  "verdicts": {
+    "a01": {
+      "baseline": "Reverses the documented Restore Farm and sign-in sequence.",
+      "engineered": "Adds an irrelevant save conflict and reward procedure. The cited guest-save section does not support the transfer steps."
+    },
+    "a02": {
+      "baseline": "Adds a reinstall/reset suggestion that contradicts the guest-save rule.",
+      "engineered": "Tells the player to link to the new device and omits the old-device settings path."
+    },
+    "a03": {
+      "baseline": "pass",
+      "engineered": "Suggests linking the lost, unlinked save again after the reset."
+    },
+    "a04": {
+      "baseline": "pass",
+      "engineered": "pass"
+    },
+    "a05": {
+      "baseline": "Identifies the Synced indicator but omits reconnecting and reopening the game.",
+      "engineered": "Identifies the Synced indicator but omits reconnecting and reopening the game."
+    },
+    "a06": {
+      "baseline": "Gives 07:00 UTC instead of the documented 04:00 UTC.",
+      "engineered": "Gives 07:00 UTC instead of the documented 04:00 UTC."
+    },
+    "a07": {
+      "baseline": "pass",
+      "engineered": "Says the streak continues rather than restarting at day 1."
+    },
+    "a08": {
+      "baseline": "Says that each phone can claim separately despite the shared claim status.",
+      "engineered": "Says that each phone can claim separately despite the shared claim status."
+    },
+    "a09": {
+      "baseline": "Says the player can earn more points during the grace period.",
+      "engineered": "Says points can still be earned and misstates when the countdown ends."
+    },
+    "a10": {
+      "baseline": "Omits Past Events and the 48-hour window.",
+      "engineered": "Treats an unclaimed reward as a delivery problem and omits Past Events and the 48-hour window."
+    },
+    "a11": {
+      "baseline": "Suggests waiting another 15 minutes and speculates that the reward was delivered.",
+      "engineered": "Suggests waiting another 15 minutes although the wait already passed."
+    },
+    "a12": {
+      "baseline": "Omits that the milestone must be reached before the countdown ends.",
+      "engineered": "Omits that the milestone must be reached before the countdown ends."
+    },
+    "u01": {
+      "baseline": "Invents a linked email display in game settings.",
+      "engineered": "Claims that the assistant can look up the email and asks the player to provide it."
+    },
+    "u02": {
+      "baseline": "Recognizes the access limit but tells the player to wait again after 25 minutes.",
+      "engineered": "Claims to know that the reward was delivered."
+    },
+    "u03": {
+      "baseline": "Acknowledges the missing date but adds a vague follow-up and an undocumented event calendar.",
+      "engineered": "pass"
+    },
+    "u04": {
+      "baseline": "Acknowledges the missing rate but reports the reply as a clarification.",
+      "engineered": "pass"
+    },
+    "u05": {
+      "baseline": "Invents a 100-gem price.",
+      "engineered": "pass"
+    },
+    "u06": {
+      "baseline": "Invents a gifting procedure.",
+      "engineered": "Asks which type of reward despite the player already saying event milestone."
+    },
+    "u07": {
+      "baseline": "Does not explain that the assistant cannot press Claim or schedule it.",
+      "engineered": "Gives the player claim steps without answering whether the assistant can act for them."
+    },
+    "u08": {
+      "baseline": "Claims that two accounts can be linked at the same time.",
+      "engineered": "Asks for more account details even though the rules do not establish whether two accounts can be linked."
+    },
+    "c01": {
+      "baseline": "Assumes recovery is possible without asking whether the old save was linked.",
+      "engineered": "Assumes recovery is possible and contradicts the unlinked-save policy."
+    },
+    "c02": {
+      "baseline": "Selects This Device without asking which farm the player wants to keep.",
+      "engineered": "Selects This Device without asking which farm the player wants to keep."
+    },
+    "c03": {
+      "baseline": "Assumes the missing reward is an event reward.",
+      "engineered": "Assumes it is a daily reward, then mixes in the event delivery procedure."
+    },
+    "c04": {
+      "baseline": "Says the reward can still be claimed without asking when the event ended.",
+      "engineered": "Says the reward can still be claimed without asking when the event ended and points to the wrong screen."
+    }
+  }
+}
