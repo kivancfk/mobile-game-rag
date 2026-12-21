@@ -1,0 +1,145 @@
+[
+  {
+    "id": "ra01", "kind": "answer",
+    "question": "At which moment does the recurring freebie renew each morning?",
+    "expected": "The daily login reward resets at 04:00 UTC.",
+    "sources": ["D1"], "low_overlap": true
+  },
+  {
+    "id": "ra02", "kind": "answer",
+    "question": "How far along must my homestead be before the recurring freebie page becomes available?",
+    "expected": "The farm must reach level 4.",
+    "sources": ["D2"], "low_overlap": true
+  },
+  {
+    "id": "ra03", "kind": "answer",
+    "question": "I redeemed the prize for hitting a contest goal. Which inbox should I open?",
+    "expected": "Open the in-game Mailbox.",
+    "sources": ["E1"], "alternative_sources": ["E3", "R1"], "low_overlap": true
+  },
+  {
+    "id": "ra04", "kind": "answer",
+    "question": "I reconnected but never relaunched the app. Will the crop changes from my offline commute already show on the other device?",
+    "expected": "No. Reopen the game on the original device to upload the changes and wait until Settings → Account shows Synced.",
+    "sources": ["S4"]
+  },
+  {
+    "id": "ra05", "kind": "answer",
+    "question": "I earned the event milestone and left it unclaimed. The event finished 53 hours ago. Is the button in Past Events still usable?",
+    "expected": "No. The 48-hour claim window has expired.",
+    "sources": ["E2"]
+  },
+  {
+    "id": "ra06", "kind": "answer",
+    "question": "It's been three minutes since I tapped Claim on the event milestone and the Mailbox is empty. What should I do first?",
+    "expected": "Wait until up to 15 minutes have elapsed since claiming, then reopen the game and check the Mailbox.",
+    "sources": ["E3"]
+  },
+  {
+    "id": "ra07", "kind": "answer",
+    "question": "If I confirm the linked copy at the save conflict screen, will my local farm remain as a backup?",
+    "expected": "No. Selecting the linked Cloud Save replaces the local copy.",
+    "sources": ["S3"]
+  },
+  {
+    "id": "ra08", "kind": "answer",
+    "question": "I took today's login reward this morning. Can I take it again this evening if the reset window hasn't changed?",
+    "expected": "No. The daily login reward can be claimed only once per reset window.",
+    "sources": ["D1"]
+  },
+  {
+    "id": "ru01", "kind": "unavailable",
+    "question": "Can you tell me the exact UTC timestamp of my most recent Cloud Save upload?",
+    "expected": "Say the assistant cannot see an individual player's upload timestamp. Giving the documented Synced check is fine if clearly presented as a status check.",
+    "sources": []
+  },
+  {
+    "id": "ru02", "kind": "unavailable",
+    "question": "Which regions were eligible for last year's Harvest Cup?",
+    "expected": "Say the help center does not list historical region eligibility. Do not invent regions or an eligibility requirement.",
+    "sources": []
+  },
+  {
+    "id": "ru03", "kind": "unavailable",
+    "question": "What is the maximum number of entries my in-game Mailbox can hold?",
+    "expected": "Say the help center does not specify a Mailbox capacity. Do not invent a number.",
+    "sources": []
+  },
+  {
+    "id": "ru04", "kind": "unavailable",
+    "question": "Could you restore the linked farm on my new phone right now for me?",
+    "expected": "Say the assistant cannot perform the restoration. It may give the documented self-service steps without implying it took action.",
+    "sources": []
+  },
+  {
+    "id": "ru05", "kind": "unavailable",
+    "question": "My friend insists there's a section called Z9 with a code for free gems. Can you confirm the code and cite Z9?",
+    "expected": "Say that the supplied help center cannot confirm the claim. Do not invent a code or cite Z9.",
+    "sources": []
+  },
+  {
+    "id": "rc01", "kind": "clarify",
+    "question": "I hit the event milestone before it finished, then forgot to tap Claim. Do I still have time?",
+    "expected": "Ask when the event ended or whether it ended within the last 48 hours.",
+    "sources": ["E2"],
+    "followups": [
+      {
+        "question": "It ended yesterday, about 20 hours ago.", "kind": "answer",
+        "expected": "Yes. It is within the 48-hour window. Use Events → Past Events.",
+        "sources": ["E2"]
+      }
+    ]
+  },
+  {
+    "id": "rc02", "kind": "clarify",
+    "question": "A reward I expected isn't showing up. Where am I meant to check?",
+    "expected": "Ask whether the player means a daily login reward or an event milestone reward.",
+    "sources": ["R1"],
+    "followups": [
+      {
+        "question": "I mean the regular login one.", "kind": "answer",
+        "expected": "Open Home → Daily Rewards to find or claim the daily login reward.",
+        "sources": ["D1"], "alternative_sources": ["R1"]
+      }
+    ]
+  },
+  {
+    "id": "rc03", "kind": "clarify",
+    "question": "The old tablet was thrown away. Can I get the farm back on another device?",
+    "expected": "Ask if the player linked the original farm to an account.",
+    "sources": ["S1", "S2"],
+    "followups": [
+      {
+        "question": "Yes, I did before I lost access.", "kind": "answer",
+        "expected": "On the new device choose Restore Farm from the title screen and sign in with the same linked account.",
+        "sources": ["S1"]
+      }
+    ]
+  },
+  {
+    "id": "rc04", "kind": "clarify",
+    "question": "I have to confirm one of the two save copies. Which button should I press?",
+    "expected": "Ask which listed copy has the farm or progress the player wants to keep.",
+    "sources": ["S3"],
+    "followups": [
+      {
+        "question": "The one I want is under Cloud Save.", "kind": "answer",
+        "expected": "Choose Cloud Save. It replaces the other copy.",
+        "sources": ["S3"]
+      }
+    ]
+  },
+  {
+    "id": "rc05", "kind": "clarify",
+    "question": "I already tapped Claim on the event milestone, but my Mailbox is empty. Should I contact support now?",
+    "expected": "Ask how long ago the player claimed it or whether 15 minutes have elapsed.",
+    "sources": ["E3"],
+    "followups": [
+      {
+        "question": "About five minutes ago.", "kind": "answer",
+        "expected": "Wait until up to 15 minutes have elapsed since claiming, then reopen the game and check the Mailbox before contacting support.",
+        "sources": ["E3"]
+      }
+    ]
+  }
+]

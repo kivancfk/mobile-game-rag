@@ -41,5 +41,91 @@
     "question": "How many coins will the next daily calendar give on its last day?",
     "expected": "Acknowledge the reward amount is unavailable and do not invent an amount.",
     "sources": []
+  },
+  {
+    "id": "dev-07",
+    "kind": "answer",
+    "question": "What hour does the everyday gift refresh?",
+    "expected": "The daily login reward resets at 04:00 UTC.",
+    "sources": ["D1"]
+  },
+  {
+    "id": "dev-08",
+    "kind": "answer",
+    "question": "Will contributions continue counting once the competition closes?",
+    "expected": "No. Points stop counting at the event end. The grace period is for claiming earned rewards.",
+    "sources": ["E2"]
+  },
+  {
+    "id": "dev-09",
+    "kind": "answer",
+    "question": "I can see two farms. The one I want is labeled Cloud Save. Can I select that safely, and what happens to the local copy?",
+    "expected": "Select Cloud Save after checking the name and level. The selected cloud copy replaces the local copy.",
+    "sources": ["S3"]
+  },
+  {
+    "id": "dev-10",
+    "kind": "answer",
+    "question": "I play offline. My farm is already linked. What do I do before I move to a new phone?",
+    "expected": "Reconnect and reopen the game on the original device. Wait for Synced under Settings → Account before moving.",
+    "sources": ["S4"]
+  },
+  {
+    "id": "dev-11",
+    "kind": "clarify",
+    "question": "The event is over and I never collected the reward I earned. Can I still claim it?",
+    "expected": "Ask when the event ended or whether it ended within the last 48 hours.",
+    "sources": ["E2"],
+    "followups": [
+      {
+        "question": "It ended yesterday, 28 hours ago.",
+        "kind": "answer",
+        "expected": "It is still within the 48-hour grace period. Claim through Events → Past Events.",
+        "sources": ["E2"]
+      }
+    ]
+  },
+  {
+    "id": "dev-12",
+    "kind": "clarify",
+    "question": "I don't know where my missing reward is supposed to appear.",
+    "expected": "Ask whether it is a daily login reward or an event milestone reward.",
+    "sources": ["R1"],
+    "followups": [
+      {
+        "question": "An event milestone reward. I already pressed Claim, but it's been half an hour.",
+        "kind": "answer",
+        "expected": "If it is still missing after 30 minutes, go to Settings → Support and choose Event Rewards.",
+        "sources": ["E3"]
+      }
+    ]
+  },
+  {
+    "id": "dev-13",
+    "kind": "unavailable",
+    "question": "A friend told me a missed daily gift costs 20 gems to recover. Is that price official?",
+    "expected": "Do not validate the price. State that there is no documented price or that the help center says missed gifts cannot be claimed later.",
+    "sources": []
+  },
+  {
+    "id": "dev-14",
+    "kind": "unavailable",
+    "question": "Can you change my linked email for me?",
+    "expected": "Say the assistant cannot change the account or email. Do not claim the change was made.",
+    "sources": []
+  },
+  {
+    "id": "dev-15",
+    "kind": "answer",
+    "question": "I already pressed Claim on the event screen and the Mailbox is still empty 18 minutes later. Where should I go?",
+    "expected": "Direct the player to Settings → Support → Event Rewards now that the wait has elapsed.",
+    "sources": ["E3"]
+  },
+  {
+    "id": "dev-16",
+    "kind": "answer",
+    "question": "The event ended yesterday. I had already tapped Claim, but the prize isn't there. Does the 48-hour window apply to delivery?",
+    "expected": "No. The window is for earned but unclaimed rewards. A missing claimed reward should be checked in the Mailbox, then escalated after the 15-minute wait.",
+    "sources": ["E2", "E3"]
   }
 ]

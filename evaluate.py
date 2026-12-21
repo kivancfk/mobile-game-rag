@@ -8,10 +8,12 @@ from pathlib import Path
 from statistics import median
 import sys
 
-from support import HelpCenter, MODEL, MODEL_OPTIONS, ModelError, Ollama, ROOT, VARIANTS
+from support import (
+    ChatSession, CONTEXT_MODES, HelpCenter, MODEL, MODEL_OPTIONS, ModelError, Ollama, ROOT, VARIANTS,
+)
 
 
-DATASETS = ("development", "holdout")
+DATASETS = ("development", "holdout", "revision-holdout")
 TARGETS = {"answer": 10, "unavailable": 8, "clarify": 3}
 
 
@@ -27,26 +29,29 @@ def load_cases(dataset):
     return cases
 
 
-def run(dataset, model, output):
+def run(dataset, model, output, context_mode):
     cases = load_cases(dataset)
     client, help_center = Ollama(model), HelpCenter()
     with output.open("x", encoding="utf-8") as handle:
         for index, case in enumerate(cases):
-            question = case["question"]
-            passages = help_center.retrieve(question)
             # Alternate which prompt runs first to distribute model warm-up effects.
             variants = VARIANTS if index % 2 == 0 else VARIANTS[::-1]
             for variant in variants:
-                result = client.answer(question, passages, variant)
+                session = ChatSession(help_center, client, variant, context_mode)
+                first = session.ask(case["question"])
+                followups = [
+                    session.ask(turn["question"]) for turn in case.get("followups", [])
+                ]
                 record = {
                     "case_id": case["id"],
                     "variant": variant,
-                    "question": question,
-                    "retrieved": [passage.id for passage in passages],
+                    "context": context_mode,
                     "model": model,
                     "options": MODEL_OPTIONS,
-                    **result,
+                    **first,
                 }
+                if followups:
+                    record["followups"] = followups
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
             print(f"Completed {case['id']} ({index + 1}/{len(cases)})", file=sys.stderr, flush=True)
@@ -57,6 +62,17 @@ def citation_coverage(case, cited):
     if len(required) == 1:
         return bool(cited & (required | set(case.get("alternative_sources", []))))
     return required <= cited
+
+
+def turn_issue(expected, result):
+    response = result["response"] or {}
+    if result["issue"]:
+        return result["issue"]
+    if response.get("status") != expected["kind"]:
+        return f"Expected status {expected['kind']}, got {response.get('status')}."
+    if expected["kind"] == "answer" and not citation_coverage(expected, set(response["sources"])):
+        return "Citations do not include the required help section."
+    return None
 
 
 def score(dataset, results, grades):
@@ -73,8 +89,10 @@ def score(dataset, results, grades):
     reviewed = review["verdicts"]
     if set(reviewed) != set(cases) or any(set(pair) != set(VARIANTS) for pair in reviewed.values()):
         raise ValueError("Grades must contain one verdict per case and prompt variant.")
-    if len({(row["model"], json.dumps(row["options"], sort_keys=True)) for row in rows}) != 1:
-        raise ValueError("All results must use the same model and generation options.")
+    config = {(row["model"], row.get("context", "lexical"),
+               json.dumps(row["options"], sort_keys=True)) for row in rows}
+    if len(config) != 1:
+        raise ValueError("All results must use the same model, context mode, and generation options.")
 
     total = Counter(case["kind"] for case in cases.values())
     passed = {variant: Counter() for variant in VARIANTS}
@@ -83,30 +101,34 @@ def score(dataset, results, grades):
     for case_id, case in cases.items():
         baseline = lookup[case_id, "baseline"]
         engineered = lookup[case_id, "engineered"]
-        if baseline["retrieved"] != engineered["retrieved"]:
+        expected_turns = [case, *case.get("followups", [])]
+        baseline_turns = [baseline, *baseline.get("followups", [])]
+        engineered_turns = [engineered, *engineered.get("followups", [])]
+        for turns in (baseline_turns, engineered_turns):
+            if [turn["question"] for turn in turns] != [turn["question"] for turn in expected_turns]:
+                raise ValueError(f"Results use different questions or turns for {case_id}.")
+        if [turn["retrieved"] for turn in baseline_turns] != [
+            turn["retrieved"] for turn in engineered_turns
+        ]:
             raise ValueError(f"Variants used different retrieved passages for {case_id}.")
         if case["kind"] == "answer":
             coverage["answerable"] += citation_coverage(case, set(baseline["retrieved"]))
-        for variant in VARIANTS:
-            row = lookup[case_id, variant]
+        for variant, turns in zip(VARIANTS, (baseline_turns, engineered_turns)):
             verdict = reviewed[case_id][variant]
-            if row["question"] != case["question"]:
-                raise ValueError(f"Results use a different question for {case_id}.")
             if not isinstance(verdict, str) or not verdict.strip():
                 raise ValueError(f"Missing review verdict for {case_id}/{variant}.")
-            response = row["response"] or {}
-            issue = row["issue"]
-            if not issue and response.get("status") != case["kind"]:
-                issue = f"Expected status {case['kind']}, got {response.get('status')}."
-            if not issue and case["kind"] == "answer":
-                if not citation_coverage(case, set(response["sources"])):
-                    issue = "Citations do not include the required help section."
-            if not issue and verdict == "pass":
+            issues = [
+                f"Turn {index}: {issue}"
+                for index, (expected, turn) in enumerate(zip(expected_turns, turns), 1)
+                if (issue := turn_issue(expected, turn))
+            ]
+            if not issues and verdict == "pass":
                 passed[variant][case["kind"]] += 1
             else:
-                failures.append(f"{variant} {case_id}: {issue or verdict}")
+                failures.append(f"{variant} {case_id}: {' '.join(issues) or verdict}")
 
-    print(f"Model: {rows[0]['model']}")
+    model, context, _ = config.pop()
+    print(f"Model: {model}, context: {context}")
     for variant in VARIANTS:
         counts = passed[variant]
         breakdown = ", ".join(f"{kind} {counts[kind]}/{total[kind]}" for kind in TARGETS)
@@ -127,6 +149,7 @@ def main():
     run_parser = subparsers.add_parser("run", help="Write actual model responses as JSON Lines")
     run_parser.add_argument("--dataset", choices=DATASETS, default="holdout")
     run_parser.add_argument("--model", default=MODEL)
+    run_parser.add_argument("--context", choices=CONTEXT_MODES, default="full")
     run_parser.add_argument("--output", type=Path, required=True)
     score_parser = subparsers.add_parser("score", help="Apply a review file and print scores")
     score_parser.add_argument("--dataset", choices=DATASETS, default="holdout")
@@ -135,7 +158,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "run":
-            run(args.dataset, args.model, args.output)
+            run(args.dataset, args.model, args.output, args.context)
         else:
             score(args.dataset, args.results, args.grades)
     except (OSError, ValueError, ModelError) as exc:

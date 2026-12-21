@@ -1,7 +1,7 @@
 """Retrieve Harbor Sprouts help articles and answer player questions with Ollama."""
 
 import argparse
-from collections import Counter
+from collections import Counter, deque
 from dataclasses import dataclass
 import json
 import math
@@ -14,11 +14,14 @@ from urllib.request import Request, urlopen
 
 
 ROOT = Path(__file__).resolve().parent
-MODEL = "qwen2.5:1.5b-instruct"
+MODEL = "qwen2.5:7b-instruct"
 ENDPOINT = "http://127.0.0.1:11434/api/chat"
 MODEL_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 4096, "num_predict": 220}
+RETRY_TOKEN_LIMIT = 440
+CONTEXT_MODES = ("full", "lexical")
 VARIANTS = ("baseline", "engineered")
 STATUSES = ("answer", "clarify", "unavailable")
+FALLBACK = "I couldn't complete that request. Please try again in a moment."
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -89,18 +92,34 @@ class HelpCenter:
         scores.sort(key=lambda item: (-item[0], item[1]))
         return [self.passages[section_id] for _, section_id in scores[:limit]]
 
+    def select(self, question, mode):
+        if mode == "full":
+            return list(self.passages.values())
+        return self.retrieve(question)
 
-def messages_for(question, passages, variant):
+
+def messages_for(question, passages, variant, history=()):
     prompt_dir = ROOT / "prompts"
     prompt = (prompt_dir / f"{variant}.txt").read_text(encoding="utf-8").strip()
     contract = (prompt_dir / "response-format.txt").read_text(encoding="utf-8").strip()
     excerpts = [{"id": p.id, "title": p.title, "text": p.body} for p in passages]
+    current = {"help_excerpts": excerpts}
+    if history:
+        current["conversation"] = [
+            {"player": earlier, "support": reply["message"] if reply else None}
+            for earlier, reply in history
+        ]
+        original = None
+        for earlier, reply in reversed(history):
+            if not reply or reply["status"] != "clarify":
+                break
+            original = earlier
+        if original:
+            question = f"{original}\nLatest detail supplied by the player: {question}"
+    current["player_question"] = question
     return [
         {"role": "system", "content": f"{prompt}\n\n{contract}"},
-        {
-            "role": "user",
-            "content": json.dumps({"help_excerpts": excerpts, "player_question": question}),
-        },
+        {"role": "user", "content": json.dumps(current)},
     ]
 
 
@@ -132,14 +151,24 @@ class Ollama:
     def __init__(self, model=MODEL):
         self.model = model
 
-    def answer(self, question, passages, variant):
+    def answer(self, question, passages, variant, history=()):
+        messages = messages_for(question, passages, variant, history)
+        first = self.request(messages, passages, MODEL_OPTIONS)
+        if not first["issue"] or first["finish_reason"] != "length":
+            return first
+        options = {**MODEL_OPTIONS, "num_predict": RETRY_TOKEN_LIMIT}
+        retry = self.request(messages, passages, options)
+        retry["latency_ms"] += first["latency_ms"]
+        return {**retry, "first_attempt": first, "retry_num_predict": RETRY_TOKEN_LIMIT}
+
+    def request(self, messages, passages, options):
         request = Request(
             ENDPOINT,
             data=json.dumps({
                 "model": self.model,
-                "messages": messages_for(question, passages, variant),
+                "messages": messages,
                 "format": RESPONSE_SCHEMA,
-                "options": MODEL_OPTIONS,
+                "options": options,
                 "stream": False,
             }).encode("utf-8"),
             headers={"Content-Type": "application/json"},
@@ -169,31 +198,78 @@ class Ollama:
         }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("question", help="A player support question in English")
-    parser.add_argument("--model", default=MODEL)
-    parser.add_argument("--variant", choices=VARIANTS, default="engineered")
-    parser.add_argument("--show-retrieval", action="store_true")
-    args = parser.parse_args()
-    if not args.question.strip():
-        parser.error("Enter a nonempty question.")
+class ChatSession:
+    def __init__(self, help_center, client, variant, context_mode):
+        self.help_center = help_center
+        self.client = client
+        self.variant = variant
+        self.context_mode = context_mode
+        self.history = deque(maxlen=3)
+
+    def reset(self):
+        self.history.clear()
+
+    def ask(self, question):
+        earlier_questions = [previous for previous, _ in self.history]
+        query = "\n".join([*earlier_questions, question])
+        passages = self.help_center.select(query, self.context_mode)
+        result = self.client.answer(question, passages, self.variant, self.history)
+        self.history.append((question, None if result["issue"] else result["response"]))
+        return {**result, "question": question, "retrieved": [passage.id for passage in passages]}
+
+
+def print_reply(session, question, show_retrieval):
     try:
-        help_center = HelpCenter()
-        passages = help_center.retrieve(args.question)
-        result = Ollama(args.model).answer(args.question, passages, args.variant)
-        if result["issue"]:
-            raise ModelError(result["issue"])
-    except (ModelError, ValueError, OSError) as exc:
-        print(f"Error: {exc}", file=sys.stderr)
+        result = session.ask(question)
+    except (ModelError, OSError):
+        print(FALLBACK)
+        return 1
+    if result["issue"]:
+        print(FALLBACK)
         return 1
     response = result["response"]
     print(response["message"])
     for section_id in dict.fromkeys(response["sources"]):
-        print(f"[{section_id}] {help_center.passages[section_id].title}")
-    if args.show_retrieval:
-        print("Retrieved:", ", ".join(p.id for p in passages) or "(none)")
+        print(f"[{section_id}] {session.help_center.passages[section_id].title}")
+    if show_retrieval:
+        print("Context:", ", ".join(result["retrieved"]) or "(none)")
     return 0
+
+
+def chat(session, show_retrieval):
+    print("Harbor Sprouts Support. Type /reset for a new topic or /quit to exit.")
+    while True:
+        try:
+            question = input("You > ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return 0
+        if question == "/quit":
+            return 0
+        if question == "/reset":
+            session.reset()
+            print("Started a new conversation.")
+        elif question:
+            print_reply(session, question, show_retrieval)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("question", nargs="?", help="A player support question in English. Omit it to chat.")
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--variant", choices=VARIANTS, default="engineered")
+    parser.add_argument("--context", choices=CONTEXT_MODES, default="full")
+    parser.add_argument("--show-retrieval", action="store_true")
+    args = parser.parse_args()
+    if args.question is not None and not args.question.strip():
+        parser.error("Enter a nonempty question.")
+    try:
+        session = ChatSession(HelpCenter(), Ollama(args.model), args.variant, args.context)
+    except (ValueError, OSError):
+        print(FALLBACK)
+        return 1
+    if args.question is None:
+        return chat(session, args.show_retrieval)
+    return print_reply(session, args.question, args.show_retrieval)
 
 
 if __name__ == "__main__":
