@@ -1,0 +1,76 @@
+{
+  "holdout": {
+    "cases": 24,
+    "counts": {
+      "previous": {
+        "answer": 2,
+        "unavailable": 5,
+        "clarify": 3,
+        "total": 10
+      },
+      "tuned": {
+        "answer": 4,
+        "unavailable": 4,
+        "clarify": 2,
+        "total": 10
+      }
+    },
+    "initial_clarification_passes": {
+      "previous": [
+        "c01",
+        "c02",
+        "c04"
+      ],
+      "tuned": [
+        "c01",
+        "c04"
+      ]
+    },
+    "gained_cases": [
+      "a04",
+      "a10",
+      "a11"
+    ],
+    "lost_cases": [
+      "a01",
+      "c02",
+      "u05"
+    ],
+    "grades": "holdout-grades.json",
+    "raw": "holdout.jsonl"
+  },
+  "revision-holdout": {
+    "cases": 18,
+    "counts": {
+      "previous": {
+        "answer": 3,
+        "unavailable": 4,
+        "clarify": 1,
+        "total": 8
+      },
+      "tuned": {
+        "answer": 3,
+        "unavailable": 5,
+        "total": 8
+      }
+    },
+    "initial_clarification_passes": {
+      "previous": [
+        "rc02",
+        "rc04",
+        "rc05"
+      ],
+      "tuned": [
+        "rc01"
+      ]
+    },
+    "gained_cases": [
+      "ru05"
+    ],
+    "lost_cases": [
+      "rc02"
+    ],
+    "grades": "revision-holdout-grades.json",
+    "raw": "revision-holdout.jsonl"
+  }
+}

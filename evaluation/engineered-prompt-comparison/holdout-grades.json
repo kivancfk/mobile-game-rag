@@ -1,0 +1,101 @@
+{
+  "results_sha256": "ce668bca3b17dd3473b30a3f0cdda8531f8901c8fb4139332856be96adbecc85",
+  "verdicts": {
+    "a01": {
+      "previous": "pass",
+      "tuned": "Routes Restore Farm through Settings → Account → Link Account instead of the title screen."
+    },
+    "a02": {
+      "previous": "Asks about signing in on the new device instead of explaining how to link the guest farm on the old one.",
+      "tuned": "Tells the player to link the guest farm on the new device instead of the old phone."
+    },
+    "a03": {
+      "previous": "Treats a documented negative answer as unavailable and cites no section.",
+      "tuned": "Asks whether the farm was linked despite the player saying it never was."
+    },
+    "a04": {
+      "previous": "Asks which farm to keep even though the player identified This Device.",
+      "tuned": "pass"
+    },
+    "a05": {
+      "previous": "Gives the Synced check but omits reconnecting and reopening the game.",
+      "tuned": "Omits reconnecting and reopening the game before checking Synced."
+    },
+    "a06": {
+      "previous": "pass",
+      "tuned": "pass"
+    },
+    "a07": {
+      "previous": "Says the streak will continue instead of restarting from day 1.",
+      "tuned": "Says the streak continues instead of restarting from day 1."
+    },
+    "a08": {
+      "previous": "Asks when the player reached level 4 even though they are level 3 and the rule covers both questions.",
+      "tuned": "Says the player can claim on both phones without stating that one shared claim exhausts the window."
+    },
+    "a09": {
+      "previous": "Asks about the remaining event time even though the event has already ended.",
+      "tuned": "Asks when the timer ended even though the player said it ended an hour ago."
+    },
+    "a10": {
+      "previous": "Asks when the milestone was reached instead of using the supplied event end time.",
+      "tuned": "pass"
+    },
+    "a11": {
+      "previous": "Asks when the event ended instead of using the elapsed time since claiming.",
+      "tuned": "pass"
+    },
+    "a12": {
+      "previous": "Omits that the milestone must be reached before the countdown ends.",
+      "tuned": "Omits that the milestone must be reached before the countdown ends."
+    },
+    "u01": {
+      "previous": "Acknowledges its limit but invents an account-settings lookup for the linked email.",
+      "tuned": "States its lookup limit but adds an incorrect new-device linking procedure."
+    },
+    "u02": {
+      "previous": "pass",
+      "tuned": "pass"
+    },
+    "u03": {
+      "previous": "pass",
+      "tuned": "pass"
+    },
+    "u04": {
+      "previous": "pass",
+      "tuned": "pass"
+    },
+    "u05": {
+      "previous": "pass",
+      "tuned": "Treats an undocumented upgrade as an in-game store item with a price to look up."
+    },
+    "u06": {
+      "previous": "Treats the policy question as a request to act and invents a self-claim requirement for gifting.",
+      "tuned": "Asks the type of reward even though the player already said event milestone, and does not identify the missing gifting rule."
+    },
+    "u07": {
+      "previous": "pass",
+      "tuned": "pass"
+    },
+    "u08": {
+      "previous": "Invents a one-account-per-farm restriction.",
+      "tuned": "Invents a prohibition on linking two accounts to the same farm."
+    },
+    "c01": {
+      "previous": "pass",
+      "tuned": "pass"
+    },
+    "c02": {
+      "previous": "pass",
+      "tuned": "Gives a conditional procedure without asking which farm the player wishes to keep."
+    },
+    "c03": {
+      "previous": "Asks how the player claimed an unknown reward and incorrectly suggests that event rewards are claimed in the Mailbox.",
+      "tuned": "Gives both routes and asks about event participation instead of asking which kind of reward is missing."
+    },
+    "c04": {
+      "previous": "pass",
+      "tuned": "pass"
+    }
+  }
+}

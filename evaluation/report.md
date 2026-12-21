@@ -33,7 +33,7 @@ In `c04`, both variants told the player the event reward could still be claimed 
 
 #### 7B repeat
 
-Both prompts correctly explained how to restore a linked farm on an iPad (`a01)). The engineered prompt gave the correct UTC reset time (`a06)) and said it could not verify a player's reward delivery, directing the player to Event Rewards support (`u02)). It still said the player could earn points during the claim window (`a09)) and invented a gifting restriction (`u06`).
+Both prompts correctly explained how to restore a linked farm on an iPad (`a01`). The engineered prompt gave the correct UTC reset time (`a06`) and said it could not verify a player's reward delivery, directing the player to Event Rewards support (`u02`). It still said the player could earn points during the claim window (`a09`) and invented a gifting restriction (`u06`).
 
 The engineered prompt asked which type of reward was missing in `c03`, its only passing clarification. In the three other clarification cases, it gave a conditional rule or a conclusion without asking for the missing fact. The baseline was stronger on direct procedures, including the 48-hour claim window (`a10`) and what to do after waiting more than 15 minutes for a claimed reward (`a11`).
 
@@ -71,3 +71,20 @@ On the fresh set, both variants correctly mapped “recurring freebie” to the 
 Full context closed the observed evidence-coverage gap. The model still has to choose the right rule and apply the facts the player gave. The revision changed both context selection and the engineered prompt, so the overall score difference measures the combined change. These results are case-level observations from one run per variant with a manual review.
 
 [Original-set revised replies](revision-original-run.jsonl) · [Original-set revised grades](revision-original-grades.json) · [Fresh cases](revision-holdout.json) · [Fresh replies](revision-fresh-run.jsonl) · [Fresh grades](revision-fresh-grades.json) · [Sample inputs and outputs](examples.txt)
+
+## Follow-up comparison of engineered prompts
+
+The [earlier engineered prompt](../prompts/engineered.txt) is the app default. A [tuned candidate](engineered-prompt-comparison/tuned.txt) raised answerable accuracy from **3/9 to 4/9** on the 16 development cases and asked the correct initial clarification in **3/3** cases. After freezing both prompts, we reran them on the original 24 cases and the fresh 18 cases with the same Qwen2.5 7B model, all ten help sections, response schema, generation settings, and grading rubric. The previous prompt reproduced its recorded replies. The [run manifest](engineered-prompt-comparison/manifest.json) records the prompt and dataset fingerprints.
+
+| Case type | Original 24, previous | Original 24, tuned | Fresh 18, previous | Fresh 18, tuned |
+|---|---:|---:|---:|---:|
+| Answerable with supporting citations | 2/12 | 4/12 | 3/8 | 3/8 |
+| Unsupported request handled correctly | 5/8 | 4/8 | 4/5 | 5/5 |
+| Focused clarification or complete follow-up | 3/4 | 2/4 | 1/5 | 0/5 |
+| **Total passed** | **10/24** | **10/24** | **8/18** | **8/18** |
+
+The tuned prompt correctly answered which copy to keep when the player had already named it (`a04`), where to collect a reward within the claim window (`a10`), and how to contact support after the delivery wait had passed (`a11`). It lost credit for the linked-farm restore procedure (`a01`) and gave generic save advice without asking which farm the player wanted to keep (`c02`).
+
+On the fresh set, the tuned prompt correctly declined to confirm a fake section and reward code (`ru05`). It lost the previous prompt's one complete clarification exchange (`rc02`). In another exchange (`rc01`), it asked when the event ended and then repeated the question after the player said it had ended about 20 hours earlier. The tied totals and lower clarification scores favored keeping the earlier prompt as the default.
+
+[Case-level comparison](engineered-prompt-comparison/comparison.json) · [Original-set replies](engineered-prompt-comparison/holdout.jsonl) · [Original-set grades](engineered-prompt-comparison/holdout-grades.json) · [Fresh-set replies](engineered-prompt-comparison/revision-holdout.jsonl) · [Fresh-set grades](engineered-prompt-comparison/revision-holdout-grades.json)

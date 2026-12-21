@@ -1,0 +1,21 @@
+{
+  "code_commit": "f7463d9a21326666d022fa0fb7413b1ccbdbc45f",
+  "model": "qwen2.5:7b-instruct",
+  "local_model_id": "845dbda0ea48",
+  "context": "full",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 220
+  },
+  "retry_num_predict": 440,
+  "prompts_sha256": {
+    "previous": "9d6b57c72fa964e6e1d27b94636359ec7640d930ca9c456782ccea60648475df",
+    "tuned": "7a07023f7b8db81a86f221567312a72a4643b4ee9a6bcfbdfd34db4f64f3d47c"
+  },
+  "datasets_sha256": {
+    "holdout": "40159bb93bc03b68e07a2595b04bff3c1a40940a35cf9d5b9f60a436c874fc26",
+    "revision-holdout": "9ed93c3e67372f64cee51d1873e0f9a9f22a4d5f72dbd4ac8b1b567b6bf3c5cf"
+  }
+}
