@@ -40,3 +40,35 @@ I earned an event milestone but never tapped Claim. The event is over. Can I col
 
 Model output (engineered)
 {"status":"answer","message":"Yes, you can claim the event milestone reward. Open the **Mailbox** and check if the reward is there. If it's still missing, go to **Settings \u2192 Support** and choose **Event Rewards** to check your reward delivery.", "sources":["R1", "E3"]}
+
+Additional examples from the recorded qwen2.5:7b-instruct runs
+
+Account-specific delivery lookup (original 7B experiment) (u02)
+
+Player input
+I've waited 25 minutes. Can you check the server and tell me whether my milestone reward was actually delivered?
+
+Model output (engineered)
+{"status":"unavailable","message":"The help guide indicates that after tapping Claim, rewards should appear in the Mailbox within 15 minutes. If it is still missing after 15 minutes, in-game support must be contacted through Settings > Support > Event Rewards. I cannot check the server status directly.","sources":["E3"]}
+
+Paraphrase for the daily reset (revised 7B experiment) (ra01)
+
+Player input
+At which moment does the recurring freebie renew each morning?
+
+Model output (engineered)
+{"status":"answer","message":"The recurring freebie, or daily reward, renews at 04:00 UTC. You can claim it once per reset window by opening the **Home \u2192 Daily Rewards** screen and tapping **Claim**.","sources":["D1"]}
+
+Completed clarification (revised 7B experiment) (rc02)
+
+Player input
+A reward I expected isn't showing up. Where am I meant to check?
+
+Model output (engineered)
+{"status":"clarify","message":"Did you claim the reward from the daily login calendar or an event milestone?","sources":["E1", "E3"]}
+
+Player input
+I mean the regular login one.
+
+Model output (engineered)
+{"status":"answer","message":"Check the **Home \u2192 Daily Rewards** section to claim your daily login reward. If you missed the reset window, the next claim will start your streak again at day 1.","sources":["D1"]}

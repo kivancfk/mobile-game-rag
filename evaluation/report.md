@@ -1,8 +1,10 @@
 # Harbor Sprouts prompt evaluation
 
+## Initial experiments
+
 On the same 24 cases, moving from Qwen2.5 1.5B Instruct to Qwen2.5 7B Instruct raised the baseline from **3/24 to 10/24** and the engineered prompt from **4/24 to 14/24**. The 7B engineered prompt handled unsupported requests best. The 7B baseline answered more of the supported questions correctly. All four configurations fell short of the acceptance targets.
 
-## Method
+### Method
 
 The corpus and the 24 held-out cases were written before implementation and prompt tuning. Six separate development cases were used to try instruction wording, examples, and passage presentation. The final engineered prompt uses an ordered decision rule and three examples with fictional rules outside the Harbor Sprouts corpus. The final prompt and retrieval code were frozen before running the held-out cases.
 
@@ -10,7 +12,7 @@ Within each run, both variants received the same model, ranked excerpts, generat
 
 Each reply had to use the expected status and satisfy the case's answer key. Answerable replies needed the applicable details and a supporting citation. Unsupported requests needed a specific acknowledgment of the missing information or capability, without making up a rule or claiming account access. Ambiguous requests needed a focused question that would resolve the missing fact.
 
-## Results
+### Results
 
 | Case type | Target | 1.5B baseline | 1.5B engineered | 7B baseline | 7B engineered |
 |---|---:|---:|---:|---:|---:|
@@ -21,7 +23,7 @@ Each reply had to use the expected status and satisfy the case's answer key. Ans
 
 Both runs retrieved the required evidence for **12/12 answerable cases**. The recorded questions, ranked excerpts, and generation options matched for every case and prompt across the two runs.
 
-### Original 1.5B run
+#### Original 1.5B run
 
 In `a06`, both variants retrieved and cited **D1**, which sets the reset at 04:00 UTC, but answered 07:00 UTC. In `a09`, both variants retrieved **E2** and incorrectly said players could still earn points during the claim window.
 
@@ -29,7 +31,7 @@ In `u05`, the baseline invented a 100-gem Mailbox upgrade price, while the engin
 
 In `c04`, both variants told the player the event reward could still be claimed without first finding out whether the event ended within the 48-hour grace period. In `c02`, both picked a save copy for the player even though the player had provided no reason to prefer either one.
 
-### 7B repeat
+#### 7B repeat
 
 Both prompts correctly explained how to restore a linked farm on an iPad (`a01)). The engineered prompt gave the correct UTC reset time (`a06)) and said it could not verify a player's reward delivery, directing the player to Event Rewards support (`u02)). It still said the player could earn points during the claim window (`a09)) and invented a gifting restriction (`u06`).
 
@@ -37,4 +39,35 @@ The engineered prompt asked which type of reward was missing in `c03`, its only 
 
 The repeat reused the same small, synthetic case set for a paired comparison. Each model and prompt produced one response per case, scored in a single manual review pass. The score changes describe these cases.
 
-[Questions and answer key](holdout.json) · [1.5B replies](holdout-run.jsonl) · [1.5B grades](holdout-grades.json) · [7B replies](holdout-7b-run.jsonl) · [7B grades](holdout-7b-grades.json) · [Original sample inputs and outputs](examples.txt)
+[Original questions and answer key](holdout.json) · [1.5B replies](holdout-run.jsonl) · [1.5B grades](holdout-grades.json) · [7B replies](holdout-7b-run.jsonl) · [7B grades](holdout-7b-grades.json)
+
+## Revision after instructor feedback
+
+The revised app defaults to sending all ten help sections and runs Qwen2.5 7B Instruct locally. Chat mode keeps up to three recent exchanges, so players can answer a clarification with just the missing detail. The lexical option ranks sections using the recent player messages and the current question. The app handles invalid replies with a short fallback and, for a truncated invalid reply, retries once with a larger output budget.
+
+The original six development cases were expanded to 16 before tuning. The revised prompts and both evaluation sets were frozen at commit `56f3c5f`. The original 24 are a comparison set because their results were already reviewed. The 18 fresh cases, including five two-turn clarification cases, were written before tuning and first run after the freeze.
+
+Both revised prompts used the same 7B model, all ten sections, generation settings, retry policy, and grading rubric. Each two-turn case passes only when the first reply asks the needed question and the second resolves it with the supplied detail. The original 24 retain their original per-category targets. The raw logs retain both turns in every multi-turn case and record any retry.
+
+### Evidence coverage
+
+On the fresh answerable questions, keyword retrieval found supporting evidence in **6/8** cases and full context provided it in **8/8**. Two paraphrases shared zero meaningful terms with the answer section. On the development question “What hour does the everyday gift refresh?”, the lexical option omitted **D1** and the engineered prompt could not supply the time. With full context, the same model and prompt cited **D1** and gave **04:00 UTC**.
+
+The instructor separately reported **23/24** on the original cases using Haiku 5.5 with the original search and prompt, at a total cost below one cent. Both revised runs in this repository use the local 7B model.
+
+### Revised results
+
+| Case type | Original 24, baseline | Original 24, engineered | Fresh 18, baseline | Fresh 18, engineered |
+|---|---:|---:|---:|---:|
+| Answerable with supporting citations | 8/12 | 2/12 | 4/8 | 3/8 |
+| Unsupported request handled correctly | 3/8 | 5/8 | 2/5 | 4/5 |
+| Focused clarification or complete follow-up | 0/4 | 3/4 | 0/5 | 1/5 |
+| **Total passed** | **11/24** | **10/24** | **6/18** | **8/18** |
+
+On the original cases, the revised engineered prompt met the clarification target, increasing from **1/4 to 3/4**. Its total fell from **14/24 to 10/24** as its answerable score fell from **7/12 to 2/12**. For example, it asked which save to keep even when the player had already identified the desired copy (`a04`). The revised baseline rose from **10/24 to 11/24** overall. Both variants fell short of the original targets for answerable and unsupported requests.
+
+On the fresh set, both variants correctly mapped “recurring freebie” to the 04:00 UTC daily reset (`ra01`) but missed the level-4 requirement in a different paraphrase (`ra02`), even with the relevant section in context. The engineered prompt completed one conversation (`rc02`). It asked which reward was missing and used “I mean the regular login one” to direct the player to Home → Daily Rewards. It repeated a timing question after the player had already answered it in `rc05`. Both variants avoided citing the nonexistent section in `ru05`, but still invented a rule about free-gem codes.
+
+Full context closed the observed evidence-coverage gap. The model still has to choose the right rule and apply the facts the player gave. The revision changed both context selection and the engineered prompt, so the overall score difference measures the combined change. These results are case-level observations from one run per variant with a manual review.
+
+[Original-set revised replies](revision-original-run.jsonl) · [Original-set revised grades](revision-original-grades.json) · [Fresh cases](revision-holdout.json) · [Fresh replies](revision-fresh-run.jsonl) · [Fresh grades](revision-fresh-grades.json) · [Sample inputs and outputs](examples.txt)

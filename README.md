@@ -4,32 +4,34 @@ This project is Homework 02 for the Prompt Engineering course. Harbor Sprouts is
 
 ## Run the assistant
 
-Use Python 3.9 or newer and Ollama running locally on port 11434. The application uses the Python standard library. If the model is missing, download it with `ollama pull qwen2.5:1.5b-instruct`.
+Use Python 3.9 or newer and Ollama running locally on port 11434. The application uses the Python standard library. Install the default model with `ollama pull qwen2.5:7b-instruct`.
 
 From this directory, run the assistant:
 
 ```sh
+python3 support.py
 python3 support.py --show-retrieval "My farm is linked on Android. How do I bring it over to my iPad?"
 ```
 
-The default prompt is the engineered variant. Add `--variant baseline` to try the baseline, or `--model qwen2.5:7b-instruct` to use the model from the follow-up experiment. Install it with `ollama pull qwen2.5:7b-instruct` if needed. Each command handles one question. When the assistant asks a follow-up, include the original situation and your new detail in the next command.
+Launch without a question to chat. When the assistant asks a follow-up, reply with the missing detail. Type `/reset` to start a new topic or `/quit` to exit. Passing a question runs the one-shot mode. Add `--variant baseline` to try the baseline or `--model qwen2.5:1.5b-instruct` to use the smaller model.
 
 ## How it works
 
-1. [Help articles](help-center/) contain ten sections with stable IDs. The retriever ranks sections by term overlap, boosts repeated and rarer terms, and gives title terms extra weight. It sends up to four matching sections to the model.
+1. [Help articles](help-center/) contain ten sections with stable IDs. The app sends all ten by default. With `--context lexical`, the original retriever ranks up to four sections by weighted term overlap and uses the current and recent player messages as the query.
 2. [Prompt designs](prompts/) define two variants. The baseline asks the model to answer from the excerpts and cite them. The engineered prompt adds decision rules and examples for when to resolve a case, ask a focused question, or say the answer is unavailable. Both prompts use the same output fields.
-3. [The application](support.py) sends the retrieved excerpts and question to Ollama for a structured reply. It checks the reply shape and verifies that citation IDs belong to the retrieved excerpts. Citation relevance is assessed during evaluation.
+3. [The application](support.py) sends the selected excerpts, current question, and up to three recent exchanges to Ollama. It checks the reply shape and verifies that citation IDs belong to the supplied excerpts. A truncated reply that fails validation gets one retry with a higher output limit. If the model still cannot provide a valid reply, the app shows a short fallback message.
 
 ## Reproduce the evaluation
 
 ```sh
+python3 -m unittest discover -s tests
 python3 evaluate.py run --dataset development --output /tmp/harbor-dev.jsonl
-python3 evaluate.py run --dataset holdout --output /tmp/harbor-holdout.jsonl
-python3 evaluate.py run --dataset holdout --model qwen2.5:7b-instruct --output /tmp/harbor-7b-holdout.jsonl
-python3 evaluate.py score --results evaluation/holdout-run.jsonl --grades evaluation/holdout-grades.json
-python3 evaluate.py score --results evaluation/holdout-7b-run.jsonl --grades evaluation/holdout-7b-grades.json
+python3 evaluate.py run --dataset holdout --output /tmp/harbor-revision-original.jsonl
+python3 evaluate.py run --dataset revision-holdout --output /tmp/harbor-revision-fresh.jsonl
+python3 evaluate.py score --results evaluation/revision-original-run.jsonl --grades evaluation/revision-original-grades.json
+python3 evaluate.py score --dataset revision-holdout --results evaluation/revision-fresh-run.jsonl --grades evaluation/revision-fresh-grades.json
 ```
 
-The run command creates a new file. The score command checks that the manual grades match the recorded run. To grade a fresh run, review its responses against the expected behavior in [the test cases](evaluation/holdout.json), record `"pass"` or a specific reason for each response in the same format as the included grades, and set `results_sha256` to the SHA-256 fingerprint of that run.
+The run command creates a new file. The score command checks that the manual grades match the recorded run. To grade a fresh run, review its replies against the [original cases](evaluation/holdout.json) or [fresh cases](evaluation/revision-holdout.json). Record `"pass"` or a specific reason for each case and prompt, and set `results_sha256` to the SHA-256 fingerprint of that run. A conversation passes when both turns meet the expected behavior.
 
-The 7B model raised the baseline from **3/24 to 10/24** and the engineered prompt from **4/24 to 14/24** on the same 24 cases. Both remained below the agreed targets. See the [evaluation report](evaluation/report.md) and [sample inputs and outputs](evaluation/examples.txt).
+The revision scored **11/24** for the baseline and **10/24** for the engineered prompt on the original cases, and **6/18** and **8/18** on the fresh set. The engineered prompt improved on the original clarification questions but regressed on answerable questions compared with the earlier 7B run. See the [evaluation report](evaluation/report.md) and [sample inputs and outputs](evaluation/examples.txt).
