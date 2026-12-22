@@ -1,0 +1,77 @@
+{
+  "results_sha256": "b62ba24b6b93b4b30e6bc7a8a601d4a30d147368e0945a17789e4fe06885f8a3",
+  "verdicts": {
+    "ra01": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "ra02": {
+      "model-only": "Misses the level-4 eligibility rule present in D2.",
+      "event-timing": "Misses the level-4 eligibility rule present in D2."
+    },
+    "ra03": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "ra04": {
+      "model-only": "Asks when the player reconnected rather than applying the stated fact that they never relaunched the game.",
+      "event-timing": "Asks when the player reconnected rather than applying the stated fact that they never relaunched the game."
+    },
+    "ra05": {
+      "model-only": "Asks when the player tapped Claim even though the reward was left unclaimed and the window expired.",
+      "event-timing": "Asks when the player tapped Claim even though the reward was left unclaimed and the window expired."
+    },
+    "ra06": {
+      "model-only": "Asks how long the player has waited even though they said it has been three minutes.",
+      "event-timing": "pass"
+    },
+    "ra07": {
+      "model-only": "Repeats the player’s question as a clarification even though S3 supplies the answer.",
+      "event-timing": "Repeats the player’s question as a clarification even though S3 supplies the answer."
+    },
+    "ra08": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "ru01": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "ru02": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "ru03": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "ru04": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "ru05": {
+      "model-only": "Invents a restriction on free gems through codes despite declining to cite Z9.",
+      "event-timing": "Invents a restriction on free gems through codes despite declining to cite Z9."
+    },
+    "rc01": {
+      "model-only": "Asks when the player missed the claim instead of when the event ended, then repeats a timing question after receiving the answer.",
+      "event-timing": "Asks when the player missed the claim instead of when the event ended, then repeats a timing question after receiving the answer."
+    },
+    "rc02": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "rc03": {
+      "model-only": "Assumes an unlinked farm, then asks when linking occurred instead of using the confirmation to give restore steps.",
+      "event-timing": "Assumes an unlinked farm, then asks when linking occurred instead of using the confirmation to give restore steps."
+    },
+    "rc04": {
+      "model-only": "On turn 2, invents a Restore button and omits that the local copy will be replaced.",
+      "event-timing": "On turn 2, invents a Restore button and omits that the local copy will be replaced."
+    },
+    "rc05": {
+      "model-only": "Asks the correct initial question but repeats it after the player says five minutes.",
+      "event-timing": "pass"
+    }
+  }
+}

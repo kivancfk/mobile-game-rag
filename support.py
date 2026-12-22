@@ -12,6 +12,8 @@ from time import perf_counter
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from event_timing import timed_event_reply
+
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "qwen2.5:7b-instruct"
@@ -98,6 +100,15 @@ class HelpCenter:
         return self.retrieve(question)
 
 
+def unresolved_question(history):
+    pending = None
+    for earlier, reply in reversed(history):
+        if not reply or reply["status"] != "clarify":
+            break
+        pending = earlier
+    return pending
+
+
 def messages_for(question, passages, variant, history=()):
     prompt_dir = ROOT / "prompts"
     prompt = (prompt_dir / f"{variant}.txt").read_text(encoding="utf-8").strip()
@@ -109,11 +120,7 @@ def messages_for(question, passages, variant, history=()):
             {"player": earlier, "support": reply["message"] if reply else None}
             for earlier, reply in history
         ]
-        original = None
-        for earlier, reply in reversed(history):
-            if not reply or reply["status"] != "clarify":
-                break
-            original = earlier
+        original = unresolved_question(history)
         if original:
             question = f"{original}\nLatest detail supplied by the player: {question}"
     current["player_question"] = question
@@ -199,21 +206,32 @@ class Ollama:
 
 
 class ChatSession:
-    def __init__(self, help_center, client, variant, context_mode):
+    def __init__(self, help_center, client, variant, context_mode, event_timing=False):
         self.help_center = help_center
         self.client = client
         self.variant = variant
         self.context_mode = context_mode
+        self.event_timing = event_timing
         self.history = deque(maxlen=3)
 
     def reset(self):
         self.history.clear()
 
     def ask(self, question):
+        started = perf_counter()
         earlier_questions = [previous for previous, _ in self.history]
         query = "\n".join([*earlier_questions, question])
         passages = self.help_center.select(query, self.context_mode)
-        result = self.client.answer(question, passages, self.variant, self.history)
+        reply = None
+        if self.event_timing:
+            reply = timed_event_reply(question, passages, unresolved_question(self.history))
+        if reply:
+            result = {
+                "response": reply, "issue": None, "raw": json.dumps(reply, ensure_ascii=False),
+                "latency_ms": round((perf_counter() - started) * 1000), "source": "event_timing",
+            }
+        else:
+            result = self.client.answer(question, passages, self.variant, self.history)
         self.history.append((question, None if result["issue"] else result["response"]))
         return {**result, "question": question, "retrieved": [passage.id for passage in passages]}
 
@@ -258,12 +276,16 @@ def main():
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--variant", choices=VARIANTS, default="engineered")
     parser.add_argument("--context", choices=CONTEXT_MODES, default="full")
+    parser.add_argument("--model-only", action="store_true", help="Skip the event timing rules.")
     parser.add_argument("--show-retrieval", action="store_true")
     args = parser.parse_args()
     if args.question is not None and not args.question.strip():
         parser.error("Enter a nonempty question.")
     try:
-        session = ChatSession(HelpCenter(), Ollama(args.model), args.variant, args.context)
+        session = ChatSession(
+            HelpCenter(), Ollama(args.model), args.variant, args.context,
+            event_timing=args.variant == "engineered" and not args.model_only,
+        )
     except (ValueError, OSError):
         print(FALLBACK)
         return 1

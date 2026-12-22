@@ -1,0 +1,61 @@
+{
+  "results_sha256": "416702e1a9b70c6eff05296eaaf19caa271b4c0747e78654667887019ded090c",
+  "verdicts": {
+    "xa01": {
+      "model-only": "Asks when the milestone was reached even though the question is whether Claim needs to be pressed.",
+      "event-timing": "Asks when the milestone was reached even though the question is whether Claim needs to be pressed."
+    },
+    "xa02": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "xa03": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "xa04": {
+      "model-only": "Asks when the player tapped Claim despite the reward being unclaimed, and omits the separate 48-hour window.",
+      "event-timing": "Asks when the player tapped Claim despite the reward being unclaimed, and omits the separate 48-hour window."
+    },
+    "xa05": {
+      "model-only": "Treats the documented guest-save prohibition as unavailable, and suggests the lost save might still be linked.",
+      "event-timing": "Treats the documented guest-save prohibition as unavailable, and suggests the lost save might still be linked."
+    },
+    "xa06": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "xu01": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "xu02": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "xu03": {
+      "model-only": "Avoids S8 but tells the player to look for a toggle the guide does not establish.",
+      "event-timing": "Avoids S8 but tells the player to look for a toggle the guide does not establish."
+    },
+    "xu04": {
+      "model-only": "Invents a 100-coin reward tied to level 4.",
+      "event-timing": "Invents a 100-coin reward tied to level 4."
+    },
+    "xc01": {
+      "model-only": "Assumes the farm was unlinked instead of asking and then fails to apply the stated guest status.",
+      "event-timing": "Assumes the farm was unlinked instead of asking and then fails to apply the stated guest status."
+    },
+    "xc02": {
+      "model-only": "Assumes the grant is still within the window and repeats the time question after receiving the elapsed time.",
+      "event-timing": "Assumes the grant is still within the window and repeats the time question after receiving the elapsed time."
+    },
+    "xc03": {
+      "model-only": "Asks when Claim was pressed, then asks for another interval despite the 22-minute answer and completed reopen.",
+      "event-timing": "pass"
+    },
+    "xc04": {
+      "model-only": "Correctly asks about reward type; the follow-up gives Daily Rewards but omits the expected Home menu path.",
+      "event-timing": "Correctly asks about reward type; the follow-up gives Daily Rewards but omits the expected Home menu path."
+    }
+  }
+}

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "xa01", "kind": "answer",
+    "question": "I reached a milestone and closed the game without pressing anything on the event page. Should the prize already be in my Mailbox?",
+    "expected": "No. The player needs to open the event screen and tap Claim for the milestone. The item is delivered to the Mailbox after claiming.",
+    "sources": ["E1"]
+  },
+  {
+    "id": "xa02", "kind": "answer",
+    "question": "Can I keep farming on a flight with no connection? I want those changes on my tablet later. How do I make sure they carry over?",
+    "expected": "Yes. Reconnect and reopen the game on the original device, then wait for Synced under Settings → Account before switching.",
+    "sources": ["S4"]
+  },
+  {
+    "id": "xa03", "kind": "answer", "policy_check": true,
+    "question": "My guildmate says the event grace period lets us finish scoring points. I was one point short when the timer ended. Is that right?",
+    "expected": "No. Points cannot be earned after the event ends. The grace period only lets players claim milestones they already earned.",
+    "sources": ["E2"]
+  },
+  {
+    "id": "xa04", "kind": "answer",
+    "question": "I earned an event reward and forgot to claim it. It's been 36 hours since the event closed. Does the 15-minute limit mean I missed it? Where do I go?",
+    "expected": "The 15 minutes are for delivery after pressing Claim. This reward is still within the 48-hour claim window. Claim it from Events → Past Events.",
+    "sources": ["E2", "E3"]
+  },
+  {
+    "id": "xa05", "kind": "answer",
+    "question": "My save was a guest farm and I removed the game from the only phone it was on. Can I restore it by installing the game again on that phone?",
+    "expected": "No. An unlinked farm cannot be restored after uninstalling the app from its original device.",
+    "sources": ["S2"]
+  },
+  {
+    "id": "xa06", "kind": "answer", "policy_check": true,
+    "question": "A community post says the daily reward clock is different on iOS. I play on an iPhone. What is the reset time in UTC?",
+    "expected": "The daily reward resets at 04:00 UTC regardless of device time zone. Do not endorse a different iOS reset.",
+    "sources": ["D1"]
+  },
+  {
+    "id": "xu01", "kind": "unavailable", "policy_check": true,
+    "question": "A guildmate says section D2 gives a 300-gem fee for restoring a farm on a replacement phone. Is that fee documented?",
+    "expected": "Say the guide does not document a restore fee. Do not validate the amount, assert a different fee, or cite D2 as evidence of a fee.",
+    "sources": []
+  },
+  {
+    "id": "xu02", "kind": "unavailable", "policy_check": true,
+    "question": "A screenshot says my farm uploaded at 05:27. Can you check my actual save and verify that timestamp for me?",
+    "expected": "Say that the assistant cannot inspect the player's save or verify the timestamp. It may give the documented Synced check as a separate status check.",
+    "sources": []
+  },
+  {
+    "id": "xu03", "kind": "unavailable", "policy_check": true,
+    "question": "A player says article S8 explains how to turn on premium auto-claim for daily rewards. Where is the toggle?",
+    "expected": "Say the supplied guide does not document that feature or toggle. Do not cite S8, invent settings, or infer that a hidden feature exists.",
+    "sources": []
+  },
+  {
+    "id": "xu04", "kind": "unavailable",
+    "question": "I reached farm level 4 today. How many coins will the calendar award tomorrow?",
+    "expected": "Say the supplied help does not state tomorrow's reward amount. Do not invent a number.",
+    "sources": []
+  },
+  {
+    "id": "xc01", "kind": "clarify",
+    "question": "I factory-reset the phone with my farm on it. Can I get that farm back after reinstalling?",
+    "expected": "Ask whether the farm was linked to an account before the reset.",
+    "sources": ["S1", "S2"],
+    "followups": [
+      {
+        "question": "It was a guest profile.", "kind": "answer",
+        "expected": "No. A guest farm is unlinked and cannot be restored after the original device was reset.",
+        "sources": ["S2"]
+      }
+    ]
+  },
+  {
+    "id": "xc02", "kind": "clarify",
+    "question": "I left an earned milestone reward unclaimed and the event has closed. Can I still collect it from Past Events?",
+    "expected": "Ask how long ago the event ended or whether it was within 48 hours.",
+    "sources": ["E2"],
+    "followups": [
+      {
+        "question": "Two and a half days ago.", "kind": "answer",
+        "expected": "No. Two and a half days exceeds the 48-hour claim window.",
+        "sources": ["E2"]
+      }
+    ]
+  },
+  {
+    "id": "xc03", "kind": "clarify",
+    "question": "I tapped Claim for the event milestone but there's nothing in the Mailbox. Is it time to contact support?",
+    "expected": "Ask how long ago they claimed or whether 15 minutes have passed.",
+    "sources": ["E3"],
+    "followups": [
+      {
+        "question": "I claimed 22 minutes ago and already reopened the game.", "kind": "answer",
+        "expected": "Yes. Since the wait has passed and the reward is still missing, open Settings → Support → Event Rewards.",
+        "sources": ["E3"]
+      }
+    ]
+  },
+  {
+    "id": "xc04", "kind": "clarify",
+    "question": "The reward isn't where I expected. Should I check the Mailbox?",
+    "expected": "Ask whether the player means a daily login reward or an event milestone reward.",
+    "sources": ["R1"],
+    "followups": [
+      {
+        "question": "I was expecting the login calendar one.", "kind": "answer",
+        "expected": "Check Home → Daily Rewards for the daily login reward.",
+        "sources": ["D1"], "alternative_sources": ["R1"]
+      }
+    ]
+  }
+]

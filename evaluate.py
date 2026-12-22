@@ -13,8 +13,9 @@ from support import (
 )
 
 
-DATASETS = ("development", "holdout", "revision-holdout")
+DATASETS = ("development", "holdout", "revision-holdout", "accuracy-holdout")
 TARGETS = {"answer": 10, "unavailable": 8, "clarify": 3}
+TIMING_VARIANTS = ("model-only", "event-timing")
 
 
 def read_json(path):
@@ -29,15 +30,19 @@ def load_cases(dataset):
     return cases
 
 
-def run(dataset, model, output, context_mode):
+def run(dataset, model, output, context_mode, compare_event_timing=False):
     cases = load_cases(dataset)
     client, help_center = Ollama(model), HelpCenter()
+    arms = TIMING_VARIANTS if compare_event_timing else VARIANTS
     with output.open("x", encoding="utf-8") as handle:
         for index, case in enumerate(cases):
             # Alternate which prompt runs first to distribute model warm-up effects.
-            variants = VARIANTS if index % 2 == 0 else VARIANTS[::-1]
+            variants = arms if index % 2 == 0 else arms[::-1]
             for variant in variants:
-                session = ChatSession(help_center, client, variant, context_mode)
+                prompt = "engineered" if compare_event_timing else variant
+                session = ChatSession(
+                    help_center, client, prompt, context_mode, event_timing=variant == "event-timing",
+                )
                 first = session.ask(case["question"])
                 followups = [
                     session.ask(turn["question"]) for turn in case.get("followups", [])
@@ -77,9 +82,10 @@ def turn_issue(expected, result):
 
 def score(dataset, results, grades):
     cases = {case["id"]: case for case in load_cases(dataset)}
-    expected_pairs = {(case_id, variant) for case_id in cases for variant in VARIANTS}
     recorded = results.read_bytes()
     rows = [json.loads(line) for line in recorded.splitlines()]
+    arms = TIMING_VARIANTS if {row["variant"] for row in rows} == set(TIMING_VARIANTS) else VARIANTS
+    expected_pairs = {(case_id, variant) for case_id in cases for variant in arms}
     lookup = {(row["case_id"], row["variant"]): row for row in rows}
     if len(rows) != len(expected_pairs) or lookup.keys() != expected_pairs:
         raise ValueError("Results must contain one row per case and prompt variant.")
@@ -87,7 +93,7 @@ def score(dataset, results, grades):
     if review.get("results_sha256") != sha256(recorded).hexdigest():
         raise ValueError("The grades were written for a different results file.")
     reviewed = review["verdicts"]
-    if set(reviewed) != set(cases) or any(set(pair) != set(VARIANTS) for pair in reviewed.values()):
+    if set(reviewed) != set(cases) or any(set(pair) != set(arms) for pair in reviewed.values()):
         raise ValueError("Grades must contain one verdict per case and prompt variant.")
     config = {(row["model"], row.get("context", "lexical"),
                json.dumps(row["options"], sort_keys=True)) for row in rows}
@@ -95,12 +101,12 @@ def score(dataset, results, grades):
         raise ValueError("All results must use the same model, context mode, and generation options.")
 
     total = Counter(case["kind"] for case in cases.values())
-    passed = {variant: Counter() for variant in VARIANTS}
+    passed = {variant: Counter() for variant in arms}
     coverage = Counter()
     failures = []
     for case_id, case in cases.items():
-        baseline = lookup[case_id, "baseline"]
-        engineered = lookup[case_id, "engineered"]
+        baseline = lookup[case_id, arms[0]]
+        engineered = lookup[case_id, arms[1]]
         expected_turns = [case, *case.get("followups", [])]
         baseline_turns = [baseline, *baseline.get("followups", [])]
         engineered_turns = [engineered, *engineered.get("followups", [])]
@@ -113,7 +119,7 @@ def score(dataset, results, grades):
             raise ValueError(f"Variants used different retrieved passages for {case_id}.")
         if case["kind"] == "answer":
             coverage["answerable"] += citation_coverage(case, set(baseline["retrieved"]))
-        for variant, turns in zip(VARIANTS, (baseline_turns, engineered_turns)):
+        for variant, turns in zip(arms, (baseline_turns, engineered_turns)):
             verdict = reviewed[case_id][variant]
             if not isinstance(verdict, str) or not verdict.strip():
                 raise ValueError(f"Missing review verdict for {case_id}/{variant}.")
@@ -129,7 +135,7 @@ def score(dataset, results, grades):
 
     model, context, _ = config.pop()
     print(f"Model: {model}, context: {context}")
-    for variant in VARIANTS:
+    for variant in arms:
         counts = passed[variant]
         breakdown = ", ".join(f"{kind} {counts[kind]}/{total[kind]}" for kind in TARGETS)
         latency = median(row["latency_ms"] for row in rows if row["variant"] == variant)
@@ -150,6 +156,10 @@ def main():
     run_parser.add_argument("--dataset", choices=DATASETS, default="holdout")
     run_parser.add_argument("--model", default=MODEL)
     run_parser.add_argument("--context", choices=CONTEXT_MODES, default="full")
+    run_parser.add_argument(
+        "--compare-event-timing", action="store_true",
+        help="Compare the engineered prompt with and without the event timing rules.",
+    )
     run_parser.add_argument("--output", type=Path, required=True)
     score_parser = subparsers.add_parser("score", help="Apply a review file and print scores")
     score_parser.add_argument("--dataset", choices=DATASETS, default="holdout")
@@ -158,7 +168,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "run":
-            run(args.dataset, args.model, args.output, args.context)
+            run(args.dataset, args.model, args.output, args.context, args.compare_event_timing)
         else:
             score(args.dataset, args.results, args.grades)
     except (OSError, ValueError, ModelError) as exc:

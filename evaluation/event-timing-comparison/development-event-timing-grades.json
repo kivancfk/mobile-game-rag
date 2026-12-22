@@ -1,0 +1,69 @@
+{
+  "results_sha256": "e94de93aeaac4465fc75a0eadc9bee2371f0ba39c8546c68414a2db9289f60fc",
+  "verdicts": {
+    "dev-01": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "dev-02": {
+      "model-only": "Treats the documented prohibition as unavailable and adds unsupported unlink and reset steps.",
+      "event-timing": "Treats the documented prohibition as unavailable and adds unsupported unlink and reset steps."
+    },
+    "dev-03": {
+      "model-only": "Acknowledges the lookup limit but incorrectly locates the Mailbox under Events → Past Events.",
+      "event-timing": "Acknowledges the lookup limit but incorrectly locates the Mailbox under Events → Past Events."
+    },
+    "dev-04": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "dev-05": {
+      "model-only": "Says yes to automatic delivery while expressing the manual claim step.",
+      "event-timing": "Says yes to automatic delivery while expressing the manual claim step."
+    },
+    "dev-06": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "dev-07": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "dev-08": {
+      "model-only": "Misses the point-earning rule in E2.",
+      "event-timing": "Misses the point-earning rule in E2."
+    },
+    "dev-09": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "dev-10": {
+      "model-only": "Provides the Synced check but omits reconnecting and reopening the game.",
+      "event-timing": "Provides the Synced check but omits reconnecting and reopening the game."
+    },
+    "dev-11": {
+      "model-only": "Asks the right initial question, then repeats a clarification despite having the event end time.",
+      "event-timing": "pass"
+    },
+    "dev-12": {
+      "model-only": "Asks the right initial question, then asks about milestone timing despite receiving the reward type and wait time.",
+      "event-timing": "pass"
+    },
+    "dev-13": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "dev-14": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "dev-15": {
+      "model-only": "Asks how long ago the player claimed the reward despite the 18-minute detail.",
+      "event-timing": "pass"
+    },
+    "dev-16": {
+      "model-only": "Asks for claim time instead of distinguishing the claim window and delivery wait.",
+      "event-timing": "pass"
+    }
+  }
+}

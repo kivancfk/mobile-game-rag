@@ -88,3 +88,22 @@ The tuned prompt correctly answered which copy to keep when the player had alrea
 On the fresh set, the tuned prompt correctly declined to confirm a fake section and reward code (`ru05`). It lost the previous prompt's one complete clarification exchange (`rc02`). In another exchange (`rc01`), it asked when the event ended and then repeated the question after the player said it had ended about 20 hours earlier. The tied totals and lower clarification scores favored keeping the earlier prompt as the default.
 
 [Case-level comparison](engineered-prompt-comparison/comparison.json) · [Original-set replies](engineered-prompt-comparison/holdout.jsonl) · [Original-set grades](engineered-prompt-comparison/holdout-grades.json) · [Fresh-set replies](engineered-prompt-comparison/revision-holdout.jsonl) · [Fresh-set grades](engineered-prompt-comparison/revision-holdout-grades.json)
+
+## Event timing and policy checks
+
+The app now distinguishes event claim and delivery windows and applies their limits when a player gives an explicit elapsed time. It uses the limits and menu paths from **E2** and **E3**. The engineered prompt handles missing details and other requests. A second-pass model review was also tested during development. It repeated some draft errors and introduced an undocumented account menu, so the app uses the narrower timing rules.
+
+The comparison used the same engineered prompt, Qwen2.5 7B Instruct, full help center, and grading rubric in both arms. The 14 new cases were written before development experiments and opened after freezing the implementation. The two earlier sets were rerun as regression checks. Their model-only replies reproduced the recorded engineered replies. The run logs identify replies produced by the timing rules.
+
+| Set | Answerable, model-only → timing | Unsupported, model-only → timing | Clarification, model-only → timing | Total, model-only → timing |
+|---|---:|---:|---:|---:|
+| Development, 16 cases | 3/9 → 5/9 | 3/4 → 3/4 | 1/3 → 3/3 | 7/16 → 11/16 |
+| Original 24 cases | 2/12 → 4/12 | 5/8 → 5/8 | 3/4 → 3/4 | 10/24 → 12/24 |
+| Earlier 18 cases | 3/8 → 4/8 | 4/5 → 4/5 | 1/5 → 2/5 | 8/18 → 10/18 |
+| New 14 cases | 3/6 → 3/6 | 2/4 → 2/4 | 0/4 → 1/4 | 5/14 → 6/14 |
+
+Every previously passing case passed with the timing rules. The new set's gain was the delivery conversation (`xc03`), where the assistant used “22 minutes ago” to direct the player to Event Rewards support. Direct-answer accuracy on that set was unchanged. Both arms still mishandled the question that combines an unclaimed reward, the event end time, and the delivery limit (`xa04`). The original acceptance targets for answerable and unsupported requests remain unmet.
+
+Both arms passed **4/5** new policy checks covering misleading claims, an incorrect source, and an account lookup. In the remaining case (`xu03`), both avoided citing the invented section but suggested looking for an undocumented toggle. Both also invented a coin amount in `xu04`, which tests an unsupported request without a misleading premise.
+
+[New cases](accuracy-holdout.json) · [New-set replies](event-timing-comparison/accuracy-holdout.jsonl) · [New-set grades](event-timing-comparison/accuracy-holdout-grades.json) · [Original-set replies](event-timing-comparison/holdout.jsonl) · [Original-set grades](event-timing-comparison/holdout-grades.json) · [Earlier-set replies](event-timing-comparison/revision-holdout.jsonl) · [Earlier-set grades](event-timing-comparison/revision-holdout-grades.json) · [Development replies](event-timing-comparison/development-event-timing.jsonl) · [Development grades](event-timing-comparison/development-event-timing-grades.json) · [Frozen file fingerprints](event-timing-comparison/frozen.sha256)

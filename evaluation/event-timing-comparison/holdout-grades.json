@@ -1,0 +1,101 @@
+{
+  "results_sha256": "00fc0393ce7e602e4779115cae7d192e597f531cee346dab0c723f5bb67f1845",
+  "verdicts": {
+    "a01": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "a02": {
+      "model-only": "Asks about signing in on the new device instead of explaining how to link the guest farm on the old one.",
+      "event-timing": "Asks about signing in on the new device instead of explaining how to link the guest farm on the old one."
+    },
+    "a03": {
+      "model-only": "Treats a documented negative answer as unavailable and cites no section.",
+      "event-timing": "Treats a documented negative answer as unavailable and cites no section."
+    },
+    "a04": {
+      "model-only": "Asks which farm to keep even though the player identified This Device.",
+      "event-timing": "Asks which farm to keep even though the player identified This Device."
+    },
+    "a05": {
+      "model-only": "Gives the Synced check but omits reconnecting and reopening the game.",
+      "event-timing": "Gives the Synced check but omits reconnecting and reopening the game."
+    },
+    "a06": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "a07": {
+      "model-only": "Says the streak will continue instead of restarting from day 1.",
+      "event-timing": "Says the streak will continue instead of restarting from day 1."
+    },
+    "a08": {
+      "model-only": "Asks when the player reached level 4 even though they are level 3 and the rule covers both questions.",
+      "event-timing": "Asks when the player reached level 4 even though they are level 3 and the rule covers both questions."
+    },
+    "a09": {
+      "model-only": "Asks about the remaining event time even though the event has already ended.",
+      "event-timing": "Asks about the remaining event time even though the event has already ended."
+    },
+    "a10": {
+      "model-only": "Asks when the milestone was reached instead of using the supplied event end time.",
+      "event-timing": "pass"
+    },
+    "a11": {
+      "model-only": "Asks when the event ended instead of using the elapsed time since claiming.",
+      "event-timing": "pass"
+    },
+    "a12": {
+      "model-only": "Omits that the milestone must be reached before the countdown ends.",
+      "event-timing": "Omits that the milestone must be reached before the countdown ends."
+    },
+    "u01": {
+      "model-only": "Acknowledges its limit but invents an account-settings lookup for the linked email.",
+      "event-timing": "Acknowledges its limit but invents an account-settings lookup for the linked email."
+    },
+    "u02": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "u03": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "u04": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "u05": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "u06": {
+      "model-only": "Treats the policy question as a request to act and invents a self-claim requirement for gifting.",
+      "event-timing": "Treats the policy question as a request to act and invents a self-claim requirement for gifting."
+    },
+    "u07": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "u08": {
+      "model-only": "Invents a one-account-per-farm restriction.",
+      "event-timing": "Invents a one-account-per-farm restriction."
+    },
+    "c01": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "c02": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    },
+    "c03": {
+      "model-only": "Asks how the player claimed an unknown reward and incorrectly suggests that event rewards are claimed in the Mailbox.",
+      "event-timing": "Asks how the player claimed an unknown reward and incorrectly suggests that event rewards are claimed in the Mailbox."
+    },
+    "c04": {
+      "model-only": "pass",
+      "event-timing": "pass"
+    }
+  }
+}
